@@ -68,6 +68,35 @@ struct AppSettingsTests {
         #expect(AppSettings.shared.autoCopyToClipboard == true)
     }
 
+    @Test("default showMenuBarIcon is true")
+    func defaultShowMenuBarIcon() {
+        let key = AppSettings.showMenuBarIconKey
+        let saved = UserDefaults.standard.object(forKey: key)
+        defer {
+            if let saved { UserDefaults.standard.set(saved, forKey: key) }
+            else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+
+        UserDefaults.standard.removeObject(forKey: key)
+        #expect(AppSettings.shared.showMenuBarIcon == true)
+    }
+
+    @Test("showMenuBarIcon persists custom value")
+    func showMenuBarIconPersists() {
+        let key = AppSettings.showMenuBarIconKey
+        let saved = UserDefaults.standard.object(forKey: key)
+        defer {
+            if let saved { UserDefaults.standard.set(saved, forKey: key) }
+            else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+
+        AppSettings.shared.showMenuBarIcon = false
+        #expect(UserDefaults.standard.object(forKey: key) as? Bool == false)
+
+        AppSettings.shared.showMenuBarIcon = true
+        #expect(UserDefaults.standard.object(forKey: key) as? Bool == true)
+    }
+
     @Test("default sourceLanguageCode is auto")
     func defaultSourceLanguageCode() {
         let key = "com.screentranslate.sourceLanguageCode"

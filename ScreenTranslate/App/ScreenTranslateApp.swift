@@ -1,3 +1,5 @@
+import AppKit
+import CoreServices
 import SwiftUI
 import KeyboardShortcuts
 import TelemetryDeck
@@ -11,9 +13,10 @@ extension KeyboardShortcuts.Name {
 @main
 struct ScreenTranslateApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @AppStorage(AppSettings.showMenuBarIconKey) private var showMenuBarIcon = true
 
     var body: some Scene {
-        MenuBarExtra("ScreenTranslate", image: "MenuBarIcon") {
+        MenuBarExtra("ScreenTranslate", image: "MenuBarIcon", isInserted: $showMenuBarIcon) {
             MenuBarView()
         }
         .menuBarExtraStyle(.menu)
@@ -28,6 +31,15 @@ struct ScreenTranslateApp: App {
 /// (applicationDidFinishLaunching)에 수행하여 초기화 순서 문제를 방지한다.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var bridgeWindow: NSWindow?
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSAppleEventManager.shared().setEventHandler(
+            self,
+            andSelector: #selector(handleGetURLEvent(_:replyEvent:)),
+            forEventClass: AEEventClass(kInternetEventClass),
+            andEventID: AEEventID(kAEGetURL)
+        )
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // TelemetryDeck 초기화
@@ -58,5 +70,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // 첫 실행 온보딩 표시
         AppOrchestrator.shared.showOnboardingIfNeeded()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !AppSettings.shared.showMenuBarIcon {
+            AppOrchestrator.shared.showSettings()
+        }
+        return true
+    }
+
+    @objc
+    private func handleGetURLEvent(_ event: NSAppleEventDescriptor, replyEvent: NSAppleEventDescriptor) {
+        guard let urlString = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue,
+              let url = URL(string: urlString),
+              url.scheme?.lowercased() == "screentranslate" else {
+            return
+        }
+
+        handleAppURL(url)
+    }
+
+    private func handleAppURL(_ url: URL) {
+        let command = [url.host, url.pathComponents.dropFirst().first]
+            .compactMap { $0?.lowercased() }
+            .first { !$0.isEmpty }
+
+        switch command {
+        case "show-menu-bar-icon":
+            AppSettings.shared.showMenuBarIcon = true
+            AppOrchestrator.shared.showSettings()
+        default:
+            AppOrchestrator.shared.showSettings()
+        }
     }
 }

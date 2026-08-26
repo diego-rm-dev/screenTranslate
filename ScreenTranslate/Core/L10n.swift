@@ -57,6 +57,11 @@ nonisolated enum L10n {
     static var appSection: String { s("App", ko: "앱") }
     static var otherSection: String { s("Other", ko: "기타") }
     static var appLanguageLabel: String { s("App Language", ko: "앱 언어") }
+    static var showMenuBarIcon: String { s("Show Menu Bar Icon", ko: "메뉴 막대 아이콘 표시") }
+    static var showMenuBarIconHelp: String {
+        s("When hidden, reopen Settings with screentranslate://settings.",
+          ko: "숨긴 후에는 screentranslate://settings로 설정을 다시 열 수 있습니다.")
+    }
     static var translationSection: String { s("Translation", ko: "번역") }
     static var sourceLanguageLabel: String { s("Source", ko: "원문") }
     static var autoDetect: String { s("Auto Detect", ko: "자동 감지") }

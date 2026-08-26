@@ -108,6 +108,8 @@ final class L10nTests: XCTestCase {
             // Settings
             ("generalSection", L10n.generalSection),
             ("appLanguageLabel", L10n.appLanguageLabel),
+            ("showMenuBarIcon", L10n.showMenuBarIcon),
+            ("showMenuBarIconHelp", L10n.showMenuBarIconHelp),
             ("translationSection", L10n.translationSection),
             ("sourceLanguageLabel", L10n.sourceLanguageLabel),
             ("autoDetect", L10n.autoDetect),

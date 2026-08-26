@@ -292,6 +292,9 @@ struct SettingsView: View {
                 .pickerStyle(.menu)
                 .help(L10n.appLanguageHelp)
 
+                Toggle(L10n.showMenuBarIcon, isOn: $settings.showMenuBarIcon)
+                    .help(L10n.showMenuBarIconHelp)
+
                 Toggle(L10n.launchAtLogin, isOn: $launchAtLogin)
                     .help(L10n.launchAtLoginHelp)
                     .onChange(of: launchAtLogin) { _, newValue in

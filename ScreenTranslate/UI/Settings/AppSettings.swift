@@ -7,6 +7,7 @@ import Observation
 @Observable
 final class AppSettings {
     static let shared = AppSettings()
+    static let showMenuBarIconKey = "com.screentranslate.showMenuBarIcon"
 
     // MARK: - App Language
 
@@ -18,6 +19,20 @@ final class AppSettings {
         set {
             withMutation(keyPath: \.appLanguage) {
                 UserDefaults.standard.set(newValue, forKey: "com.screentranslate.appLanguage")
+            }
+        }
+    }
+
+    // MARK: - Menu Bar Icon
+
+    var showMenuBarIcon: Bool {
+        get {
+            access(keyPath: \.showMenuBarIcon)
+            return UserDefaults.standard.object(forKey: Self.showMenuBarIconKey) as? Bool ?? true
+        }
+        set {
+            withMutation(keyPath: \.showMenuBarIcon) {
+                UserDefaults.standard.set(newValue, forKey: Self.showMenuBarIconKey)
             }
         }
     }
